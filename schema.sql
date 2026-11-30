@@ -19,15 +19,17 @@ CREATE TABLE IF NOT EXISTS doc_views (
 CREATE TABLE IF NOT EXISTS gold_pc_links(
     cit_id VARCHAR,
     annotator_id VARCHAR,
-    view_type VARCHAR,
-    target_status VARCHAR,
+    view_type VARCHAR CHECK (view_type IN ('truncated', 'full')),
+    target_status VARCHAR NOT NULL CHECK (target_status IN ('span', 'paper', 'unver', 'miss')),
     target_spans JSON,
+    target_no INTEGER,
     claim_P VARCHAR,
     conditions_C_json JSON,
     relation_cf VARCHAR,
     fidelity_fact VARCHAR,
     fidelity_scope VARCHAR,
-    mutation_type VARCHAR
+    mutation_type VARCHAR,
+    PRIMARY KEY (cit_id, annotator_id, view_type, target_no)
 );
 
 CREATE TABLE IF NOT EXISTS counterfactuals(
