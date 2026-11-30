@@ -39,3 +39,14 @@ CREATE TABLE IF NOT EXISTS counterfactuals(
     expected_entailment BOOLEAN,
     human_verified BOOLEAN
 );
+
+CREATE TABLE IF NOT EXISTS processed (
+    full_id VARCHAR PRIMARY KEY,
+    title VARCHAR,
+    year INTEGER,
+    authors JSON,
+    booktitle VARCHAR,
+    venue VARCHAR,
+    volume VARCHAR,
+    processed JSON
+);

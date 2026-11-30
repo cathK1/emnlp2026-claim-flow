@@ -17,6 +17,10 @@ full_view = document.export_to_dict()
 tables = []
 for table in document.tables:
     tables.append(table.export_to_markdown(doc=document))
+processed = {
+    "document" : full_view,
+    "tables_markdown" : tables,
+    }
 
 with duckdb.connect("db/full_check.duckdb") as db:
     db.execute(Path("schema.sql").read_text())
@@ -28,3 +32,13 @@ with duckdb.connect("db/full_check.duckdb") as db:
         )
 print("Pages:", len(document.pages))
 print("Tables:", len(tables))
+
+with duckdb.connect("db/aclanthology.duckdb") as db:
+    db.execute(Path("schema.sql").read_text())
+    db.execute(
+        """INSERT INTO processed (full_id, processed)
+        VALUES (?, ?)
+        ON CONFLICT (full_id) DO UPDATE SET processed = EXCLUDED.processed""",
+        [pdf_path.stem, json.dumps(processed)],
+    )
+print("Saved paper:", pdf_path.stem)
